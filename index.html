@@ -141,7 +141,7 @@ const FOC = 320, ZMAX = 2600, ZFAR = 6000;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
-function bend(z) { const zz = z > 0 ? z : 0, k = Math.min(1.5, zz / ZMAX); return Math.sin((dist + zz) * .0007) * 3 * k * k; }
+function bend(z) { const zz = z > 0 ? z : 0, k = Math.min(1.5, zz / ZMAX); return Math.sin((dist + zz) * .0007) * 1.1 * k * k; }
 function proj(l, z) { const s = FOC / (FOC + z); return { x: W / 2 + (l + bend(z)) * laneW * s, y: horizon + (groundY - horizon) * s, s }; }
 function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
 
@@ -569,15 +569,15 @@ function drawBg() {
   drawGalaxy(); drawGround();
 }
 function drawRibbons() {
-  const cols = [[80, 230, 255], [190, 120, 255], [255, 255, 255]];
+  const cols = [[80, 230, 255], [190, 120, 255]];
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let k = 0; k < 3; k++) {
-    const base = -1 + k, c = cols[k], L = [], R = [];
+  for (let k = 0; k < 2; k++) {
+    const base = k ? 2.3 : -2.3, c = cols[k], L = [], R = [];
     for (let z = ZMAX * 1.6; z > -100; z -= 70) {
-      const l = base + .38 * Math.sin(z * .0045 + t * 1.5 + k * 2.1);
+      const l = base + .22 * Math.sin(z * .0045 + t * 1.5 + k * 2.1);
       L.push(proj(l - .07, z)); R.push(proj(l + .07, z));
     }
-    const g = ctx.createLinearGradient(0, horizon, 0, H); g.addColorStop(0, rgb(c, 0)); g.addColorStop(.35, rgb(c, .22)); g.addColorStop(1, rgb(c, .5));
+    const g = ctx.createLinearGradient(0, horizon, 0, H); g.addColorStop(0, rgb(c, 0)); g.addColorStop(.35, rgb(c, .14)); g.addColorStop(1, rgb(c, .32));
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(L[0].x, L[0].y);
     for (let i = 1; i < L.length; i++) ctx.lineTo(L[i].x, L[i].y);
     for (let i = R.length - 1; i >= 0; i--) ctx.lineTo(R[i].x, R[i].y);
@@ -590,13 +590,6 @@ function drawGalaxy() {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .6); g.addColorStop(0, rgb(tc.edge, .4)); g.addColorStop(.4, rgb(tc.glow, .12)); g.addColorStop(1, rgb(tc.glow, 0));
   ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R * .5, R * 2, R);
-  for (let arm = 0; arm < 2; arm++) {
-    ctx.fillStyle = arm ? rgb(tc.glow) : rgb(tc.edge);
-    for (let i = 0; i < 90; i++) {
-      const f = i / 90, a = f * 7 + arm * Math.PI + t * .06, r = R * (.04 + f), sz = .7 + (1 - f) * 1.8;
-      ctx.globalAlpha = .06 + .35 * (1 - f); ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .22, sz, 0, TAU); ctx.fill();
-    }
-  }
   ctx.restore();
 }
 function drawTrack() {
@@ -609,7 +602,7 @@ function drawTrack() {
     const y = proj(0, z).y, al = (1 - z / (ZMAX * 1.6)) * .55;
     ctx.strokeStyle = rgb(tc.grid, al); ctx.beginPath(); ctx.moveTo(proj(-1.5, z).x, y); ctx.lineTo(proj(1.5, z).x, y); ctx.stroke();
   }
-  ctx.strokeStyle = rgb(tc.grid, .35);
+  ctx.strokeStyle = rgb(tc.grid, .7); ctx.lineWidth = 2;
   for (const l of [-.5, .5]) { ctx.beginPath(); ctx.moveTo(proj(l, ZFAR).x, proj(l, ZFAR).y); ctx.lineTo(proj(l, -130).x, proj(l, -130).y); ctx.stroke(); }
   ctx.shadowColor = rgb(tc.edge); ctx.shadowBlur = 12; ctx.strokeStyle = rgb(tc.edge); ctx.lineWidth = 3;
   for (const l of [-1.5, 1.5]) { ctx.beginPath(); ctx.moveTo(proj(l, ZFAR).x, proj(l, ZFAR).y); ctx.lineTo(proj(l, -130).x, proj(l, -130).y); ctx.stroke(); }
